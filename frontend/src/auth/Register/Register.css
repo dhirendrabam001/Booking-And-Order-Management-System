@@ -1,0 +1,325 @@
+.register-page {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  overflow: hidden;
+  background-color: var(--surface-canvas);
+}
+
+.register-glow {
+  position: absolute;
+  top: -140px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 640px;
+  height: 320px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(79, 124, 255, 0.16) 0%,
+    rgba(79, 124, 255, 0.04) 45%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+
+.register-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 450px;
+  padding: 32px 28px;
+  background-color: var(--surface-card);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--elevation-popover);
+}
+
+.register-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.register-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--brand-hover);
+  background-color: var(--brand-tint);
+  border: 1px solid rgba(79, 124, 255, 0.28);
+  border-radius: var(--radius-control);
+}
+
+.register-brand-name {
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+}
+
+.register-header {
+  margin-bottom: 22px;
+}
+
+.register-title {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.register-subtitle {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.register-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.register-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.register-role-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.register-role-legend {
+  margin-bottom: 8px;
+  color: var(--ink-primary);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.register-role-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.register-role-option {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  color: var(--ink-secondary);
+  background-color: var(--surface-muted);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.register-role-option.selected {
+  color: var(--ink-primary);
+  background-color: var(--brand-tint);
+  border-color: var(--brand);
+}
+
+.register-role-option input {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  color: var(--ink-on-brand);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.register-role-option input:checked {
+  background-color: var(--brand);
+  border-color: var(--brand);
+}
+
+.register-role-option input:checked::after {
+  width: 5px;
+  height: 8px;
+  content: "";
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  margin-top: -2px;
+}
+
+.register-role-option input:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+}
+
+.register-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.register-input-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--ink-muted);
+  pointer-events: none;
+  transition: color 150ms ease;
+}
+
+.register-input {
+  width: 100%;
+  height: 42px;
+  padding: 8px 12px 8px 38px;
+  font-size: 0.9rem;
+  color: var(--ink-primary);
+  background-color: var(--surface-muted);
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-control);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.register-input:hover {
+  border-color: var(--line-strong);
+  background-color: var(--surface-hover);
+}
+
+.register-input:focus {
+  outline: none;
+  background-color: var(--surface-muted);
+  border-color: var(--line-focus);
+  box-shadow: 0 0 0 3px var(--brand-tint);
+}
+
+.register-input-wrap:focus-within .register-input-icon {
+  color: var(--brand-hover);
+}
+
+.register-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 2px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.register-checkbox {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--brand);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.register-link-inline {
+  color: var(--ink-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 150ms ease;
+}
+
+.register-link-inline:hover {
+  color: var(--brand-hover);
+}
+
+.register-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 42px;
+  margin-top: 4px;
+  padding: 0 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-on-brand);
+  background-color: var(--brand);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-control);
+  box-shadow: 0 4px 14px rgba(79, 124, 255, 0.25);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.register-submit:hover {
+  background-color: var(--brand-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(79, 124, 255, 0.34);
+}
+
+.register-submit:active {
+  transform: translateY(0);
+}
+
+.register-submit svg {
+  transition: transform 150ms ease;
+}
+
+.register-submit:hover svg {
+  transform: translateX(2px);
+}
+
+.register-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-subtle);
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.register-link-accent {
+  font-weight: 600;
+  color: var(--brand);
+  text-decoration: none;
+}
+
+.register-link-accent:hover {
+  color: var(--brand-hover);
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .register-card {
+    padding: 24px 20px;
+  }
+}

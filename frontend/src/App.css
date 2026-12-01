@@ -1,0 +1,97 @@
+/* Application shell */
+.app-layout {
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: hidden;
+  background: var(--surface-canvas);
+}
+
+.app-main {
+  min-height: 100dvh;
+  width: calc(100% - 260px);
+  margin-left: 260px;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+
+.app-content {
+  flex: 1;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 28px 32px 40px;
+}
+
+.page-heading {
+  margin-bottom: 24px;
+}
+
+.page-heading h1 {
+  margin-bottom: 6px;
+}
+
+.page-heading p {
+  color: var(--ink-muted);
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.stat-card span {
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.stat-card strong {
+  color: var(--ink-primary);
+  font-size: 30px;
+  line-height: 1;
+}
+
+.empty-card {
+  min-height: 280px;
+  margin-top: 16px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.empty-card-content {
+  max-width: 420px;
+  padding: 24px;
+}
+
+@media (max-width: 991.98px) {
+  .app-main {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .app-content {
+    padding: 24px 20px 36px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .app-content {
+    padding: 20px 16px 32px;
+  }
+}
