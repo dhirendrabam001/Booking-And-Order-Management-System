@@ -81,7 +81,7 @@ function ManageBookings() {
   const [dateFilter, setDateFilter] = useState("");
   const [page, setPage] = useState(1);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const [selectedBooking, setSelectedBooking] = useState<BookingRecord | null>(null);
   const [updatingId, setUpdatingId] = useState("");
   const [detailRefreshKey, setDetailRefreshKey] = useState(0);
   const limit = 10;
@@ -184,7 +184,7 @@ function ManageBookings() {
     try {
       const updatedBooking = await updateBookingStatus(bookingId, nextStatus);
       if (updatedBooking) {
-        setSelectedBooking((previous) =>
+        setSelectedBooking((previous: BookingRecord | null) =>
           previous?._id === bookingId
             ? { ...previous, status: updatedBooking.status }
             : previous,
