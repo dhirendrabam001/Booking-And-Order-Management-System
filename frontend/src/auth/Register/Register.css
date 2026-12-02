@@ -129,10 +129,17 @@
   border: 1px solid var(--line-subtle);
   border-radius: var(--radius-control);
   cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
   transition:
     background-color 150ms ease,
     border-color 150ms ease,
     color 150ms ease;
+}
+
+.register-role-option:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
 }
 
 .register-role-option.selected {
@@ -141,39 +148,31 @@
   border-color: var(--brand);
 }
 
-.register-role-option input {
-  appearance: none;
+/* Checkbox square inside the role button */
+.register-role-checkbox {
+  flex-shrink: 0;
   width: 16px;
   height: 16px;
-  flex: 0 0 16px;
   display: grid;
-  place-content: center;
-  margin: 0;
-  color: var(--ink-on-brand);
+  place-items: center;
   background: transparent;
-  border: 1px solid var(--line-strong);
+  border: 1.5px solid var(--line-strong);
   border-radius: 4px;
-  cursor: pointer;
+  color: var(--ink-on-brand);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
-.register-role-option input:checked {
+.register-role-option.selected .register-role-checkbox {
   background-color: var(--brand);
   border-color: var(--brand);
 }
 
-.register-role-option input:checked::after {
-  width: 5px;
-  height: 8px;
-  content: "";
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg);
-  margin-top: -2px;
-}
-
-.register-role-option input:focus-visible {
-  outline: 2px solid var(--line-focus);
-  outline-offset: 2px;
+.register-field-hint {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
 }
 
 .register-input-wrap {

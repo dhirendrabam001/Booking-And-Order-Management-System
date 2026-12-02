@@ -122,12 +122,21 @@ const generateToken = (userId) => {
 const registerUser = async (req, res) => {
   try {
     const { name, email, password } = req.body;
+    const role =
+      req.body.role === undefined ? "customer" : req.body.role;
 
     // Check required fields
     if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
         message: "All fields are required",
+      });
+    }
+
+    if (!["customer", "admin"].includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid account role",
       });
     }
 
@@ -156,7 +165,7 @@ const registerUser = async (req, res) => {
       name: name.trim(),
       email: normalizedEmail,
       password,
-      role: "customer",
+      role,
     });
 
     return res.status(201).json({

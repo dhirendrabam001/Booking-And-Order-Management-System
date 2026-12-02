@@ -84,7 +84,7 @@
 
 .service-form-group input,
 .service-form-group textarea {
-  min-height: 90px;
+  
   resize: vertical;
 }
 

@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./Register.css";
 import { showPromise } from "../../utils/toast";
-import { USER_API_END_POINT } from "../../apis/apis.Js";
+import { USER_API_END_POINT } from "../../apis/apis.js";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -13,11 +13,16 @@ const Register = () => {
     name: "",
     email: "",
     password: "",
+    role: "customer",
   });
 
   const changeHandler = (e) => {
     const { name, value } = e.target;
     setInput((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleRoleSelect = (role) => {
+    setInput((prev) => ({ ...prev, role }));
   };
 
   const submitHandler = async (e) => {
@@ -26,9 +31,11 @@ const Register = () => {
 
     setLoading(true);
     try {
-      const request = axios.post(`${USER_API_END_POINT}/register`, input, {
-        withCredentials: true,
-      });
+      const request = axios.post(
+        `${USER_API_END_POINT}/register`,
+        { name: input.name, email: input.email, password: input.password, role: input.role },
+        { withCredentials: true },
+      );
 
       await showPromise(request, {
         pending: "Creating account...",
@@ -54,7 +61,7 @@ const Register = () => {
             <Layers size={20} strokeWidth={2.2} />
           </span>
           <span className="register-brand-name">
-            Service Booking & Order Management System
+            Service Booking &amp; Order Management System
           </span>
         </div>
 
@@ -63,21 +70,61 @@ const Register = () => {
             Create your account
           </h1>
           <p className="register-subtitle">
-            Set up your workspace to organize projects and track team tasks.
+            Join as a customer or sign up as an administrator.
           </p>
         </header>
 
         <form className="register-form" onSubmit={submitHandler}>
+          {/* Role selector */}
+          <fieldset className="register-role-group">
+            <legend className="register-role-legend">Create account as</legend>
+            <div className="register-role-options">
+              {[
+                { value: "customer", label: "Customer" },
+                { value: "admin", label: "Admin" },
+              ].map(({ value, label }) => {
+                const isSelected = input.role === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`register-role-option${isSelected ? " selected" : ""}`}
+                    onClick={() => handleRoleSelect(value)}
+                    aria-pressed={isSelected}
+                  >
+                    <span className="register-role-checkbox" aria-hidden="true">
+                      {isSelected && (
+                        <svg
+                          width="10"
+                          height="10"
+                          viewBox="0 0 10 10"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M1.5 5L4 7.5L8.5 2.5"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      )}
+                    </span>
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          {/* Full name */}
           <div className="register-field">
             <label className="register-label" htmlFor="register-name">
               Full name
             </label>
             <div className="register-input-wrap">
-              <User
-                size={16}
-                className="register-input-icon"
-                aria-hidden="true"
-              />
+              <User size={16} className="register-input-icon" aria-hidden="true" />
               <input
                 id="register-name"
                 type="text"
@@ -92,16 +139,13 @@ const Register = () => {
             </div>
           </div>
 
+          {/* Email */}
           <div className="register-field">
             <label className="register-label" htmlFor="register-email">
               Work email
             </label>
             <div className="register-input-wrap">
-              <Mail
-                size={16}
-                className="register-input-icon"
-                aria-hidden="true"
-              />
+              <Mail size={16} className="register-input-icon" aria-hidden="true" />
               <input
                 id="register-email"
                 type="email"
@@ -116,16 +160,13 @@ const Register = () => {
             </div>
           </div>
 
+          {/* Password */}
           <div className="register-field">
             <label className="register-label" htmlFor="register-password">
               Password
             </label>
             <div className="register-input-wrap">
-              <Lock
-                size={16}
-                className="register-input-icon"
-                aria-hidden="true"
-              />
+              <Lock size={16} className="register-input-icon" aria-hidden="true" />
               <input
                 id="register-password"
                 type="password"
