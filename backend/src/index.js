@@ -10,19 +10,23 @@ const connectDB = require("./config/connection");
 const app = express();
 
 // CORS Configuration
-const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
+const allowedOrigins = (
+  process.env.FRONTEND_URL || "http://localhost:5173"
+)
   .split(",")
-  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .map((o) => o.trim().replace(/\/+$/, ""))
   .filter(Boolean);
+
+// Log on startup so you can verify in Render / Railway logs
+console.log("[CORS] Allowed origins:", allowedOrigins);
 
 const corsOptions = {
   origin: (origin, callback) => {
-    // Allow requests without an Origin header, such as Postman
-    // or server-to-server requests.
+    // Allow requests without an Origin header (Postman, server-to-server)
     if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ""))) {
       return callback(null, true);
     }
-
+    console.warn("[CORS] Blocked origin:", origin);
     return callback(new Error(`CORS blocked this origin: ${origin}`));
   },
 
