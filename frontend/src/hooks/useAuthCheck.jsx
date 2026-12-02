@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
+import axios from "axios";
 import { USER_API_END_POINT } from "../apis/apis";
 import { logout, setAuthError, setUser } from "../redux/authSlice";
-import axiosInstance from "../apis/axiosInstance";
 
 const useAuthCheck = () => {
   const dispatch = useDispatch();
@@ -12,7 +12,8 @@ const useAuthCheck = () => {
 
     const checkAuth = async () => {
       try {
-        const response = await axiosInstance.get(`${USER_API_END_POINT}/me`, {
+        const response = await axios.get(`${USER_API_END_POINT}/me`, {
+          withCredentials: true,
           signal: controller.signal,
         });
 
@@ -29,7 +30,6 @@ const useAuthCheck = () => {
         if (controller.signal.aborted) return;
 
         if ([401, 403, 404].includes(error.response?.status)) {
-          localStorage.removeItem("token");
           dispatch(logout());
           return;
         }

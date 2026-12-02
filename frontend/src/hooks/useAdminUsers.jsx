@@ -1,4 +1,4 @@
-import axiosInstance from "../apis/axiosInstance";
+import axios from "axios";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -30,7 +30,8 @@ const useAdminUsers = ({
       setError("");
 
       try {
-        const response = await axiosInstance.get(ADMIN_USERS_API_END_POINT, {
+        const response = await axios.get(ADMIN_USERS_API_END_POINT, {
+          withCredentials: true,
           signal: controller.signal,
           params: { page, limit, search, ...(role ? { role } : {}), sort },
         });

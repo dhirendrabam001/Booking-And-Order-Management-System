@@ -1,4 +1,4 @@
-import axiosInstance from "../apis/axiosInstance";
+import axios from "axios";
 import { useEffect, useState } from "react";
 
 import { SERVICES_API_END_POINT } from "../apis/apis";
@@ -24,9 +24,10 @@ const useGetServiceDetails = (serviceId) => {
       setError("");
 
       try {
-        const response = await axiosInstance.get(
+        const response = await axios.get(
           `${SERVICES_API_END_POINT}/${serviceId}`,
           {
+            withCredentials: true,
             signal: controller.signal,
           },
         );

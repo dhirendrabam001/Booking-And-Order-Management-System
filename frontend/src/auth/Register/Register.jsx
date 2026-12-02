@@ -1,10 +1,10 @@
 import { ArrowRight, Layers, Lock, Mail, User } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 import "./Register.css";
 import { showPromise } from "../../utils/toast";
 import { USER_API_END_POINT } from "../../apis/apis.js";
-import axiosInstance from "../../apis/axiosInstance.js";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -31,9 +31,10 @@ const Register = () => {
 
     setLoading(true);
     try {
-      const request = axiosInstance.post(
+      const request = axios.post(
         `${USER_API_END_POINT}/register`,
         { name: input.name, email: input.email, password: input.password, role: input.role },
+        { withCredentials: true },
       );
 
       await showPromise(request, {

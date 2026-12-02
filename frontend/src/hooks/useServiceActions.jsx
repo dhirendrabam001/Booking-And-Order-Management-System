@@ -1,4 +1,4 @@
-import axiosInstance from "../apis/axiosInstance";
+import axios from "axios";
 import { useDispatch } from "react-redux";
 
 import { SERVICES_API_END_POINT } from "../apis/apis";
@@ -13,8 +13,12 @@ const useServiceActions = () => {
 
     try {
       const request = isEditing
-        ? axiosInstance.put(`${SERVICES_API_END_POINT}/${serviceId}`, serviceData)
-        : axiosInstance.post(`${SERVICES_API_END_POINT}/create`, serviceData);
+        ? axios.put(`${SERVICES_API_END_POINT}/${serviceId}`, serviceData, {
+            withCredentials: true,
+          })
+        : axios.post(`${SERVICES_API_END_POINT}/create`, serviceData, {
+            withCredentials: true,
+          });
 
       const response = await showPromise(request, {
         pending: isEditing ? "Updating service..." : "Creating service...",
@@ -36,7 +40,10 @@ const useServiceActions = () => {
       dispatch(upsertService(service));
       return true;
     } catch (error) {
-      console.error("Save service error:", error.response?.data || error);
+      console.error(
+        "Save service error:",
+        error.response?.data || error,
+      );
       return false;
     }
   };
@@ -44,7 +51,11 @@ const useServiceActions = () => {
   const updateServiceStatus = async (serviceId, status) => {
     try {
       const response = await showPromise(
-        axiosInstance.patch(`${SERVICES_API_END_POINT}/${serviceId}/status`, status),
+        axios.patch(
+          `${SERVICES_API_END_POINT}/${serviceId}/status`,
+          status,
+          { withCredentials: true },
+        ),
         {
           pending: "Updating service status...",
           success: "Service status updated.",
@@ -55,14 +66,19 @@ const useServiceActions = () => {
       const service = response?.data?.service;
 
       if (!response?.data?.success || !service) {
-        showError(response?.data?.message || "Could not update service status.");
+        showError(
+          response?.data?.message || "Could not update service status.",
+        );
         return false;
       }
 
       dispatch(upsertService(service));
       return true;
     } catch (error) {
-      console.error("Update service status error:", error.response?.data || error);
+      console.error(
+        "Update service status error:",
+        error.response?.data || error,
+      );
       return false;
     }
   };
@@ -70,7 +86,9 @@ const useServiceActions = () => {
   const deleteService = async (serviceId) => {
     try {
       const response = await showPromise(
-        axiosInstance.delete(`${SERVICES_API_END_POINT}/${serviceId}`),
+        axios.delete(`${SERVICES_API_END_POINT}/${serviceId}`, {
+          withCredentials: true,
+        }),
         {
           pending: "Deleting service...",
           success: "Service deleted successfully!",
@@ -86,7 +104,10 @@ const useServiceActions = () => {
       dispatch(removeService(serviceId));
       return true;
     } catch (error) {
-      console.error("Delete service error:", error.response?.data || error);
+      console.error(
+        "Delete service error:",
+        error.response?.data || error,
+      );
       return false;
     }
   };
