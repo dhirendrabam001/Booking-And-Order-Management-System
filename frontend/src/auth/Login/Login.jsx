@@ -1,12 +1,12 @@
 import { ArrowRight, Check, Layers, Lock, Mail } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
 import "./Login.css";
 import { showPromise } from "../../utils/toast";
 import { USER_API_END_POINT } from "../../apis/apis.js";
 import { useDispatch } from "react-redux";
 import { setUser } from "../../redux/authSlice.js";
+import axiosInstance from "../../apis/axiosInstance.js";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -31,9 +31,7 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const request = axios.post(`${USER_API_END_POINT}/login`, input, {
-        withCredentials: true,
-      });
+      const request = axiosInstance.post(`${USER_API_END_POINT}/login`, input);
 
       const response = await showPromise(request, {
         pending: "Signing in...",
@@ -41,31 +39,22 @@ const Login = () => {
         error: "Invalid credentials or failed to sign in 😢",
       });
 
-      // Debug API response
-      console.log("FULL RESPONSE:", response);
-      console.log("RESPONSE DATA:", response?.data);
-      console.log("USER DATA:", response?.data?.user);
-
       const userData = response?.data?.user;
+      const token = response?.data?.token;
 
-      if (!userData) {
-        console.log("User data not found in API response");
-        return;
+      if (!userData) return;
+
+      // Save token so the axios interceptor can attach it on every request
+      if (token) {
+        localStorage.setItem("token", token);
       }
 
-      // Store user in Redux
       dispatch(setUser(userData));
 
-      console.log("Logged-in user:", userData);
-      console.log("User role:", userData.role);
-
-      // Redirect based on role
       if (userData.role === "admin") {
         navigate("/admin/dashboard");
       } else if (userData.role === "customer") {
         navigate("/dashboard");
-      } else {
-        console.log("Invalid user role:", userData.role);
       }
     } catch (error) {
       console.error("Login error:", error.response?.data || error);

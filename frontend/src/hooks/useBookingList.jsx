@@ -1,4 +1,4 @@
-import axios from "axios";
+import axiosInstance from "../apis/axiosInstance";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -41,8 +41,7 @@ const useBookingList = ({
       setError("");
 
       try {
-        const response = await axios.get(endpoint, {
-          withCredentials: true,
+        const response = await axiosInstance.get(endpoint, {
           signal: controller.signal,
           params: {
             page,

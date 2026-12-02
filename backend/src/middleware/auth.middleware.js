@@ -3,10 +3,15 @@ const { User } = require("../models/user.models");
 
 const auth = async (req, res, next) => {
   try {
-    // Get token from cookie
-    const token = req.cookies?.token;
+    // Accept token from httpOnly cookie (localhost) OR Authorization header (production cross-domain)
+    let token = req.cookies?.token;
 
-    // console.log("Auth token:", token);
+    if (!token) {
+      const authHeader = req.headers["authorization"] || req.headers["Authorization"];
+      if (authHeader && authHeader.startsWith("Bearer ")) {
+        token = authHeader.slice(7);
+      }
+    }
 
     if (!token) {
       return res.status(401).json({
@@ -15,10 +20,8 @@ const auth = async (req, res, next) => {
       });
     }
 
-    // Verify JWT token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // Find user in database
     const user = await User.findById(decoded.id);
 
     if (!user) {
@@ -28,7 +31,6 @@ const auth = async (req, res, next) => {
       });
     }
 
-    // Store user information
     req.user = {
       id: user._id,
       role: user.role,

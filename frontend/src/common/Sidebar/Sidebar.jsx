@@ -12,7 +12,7 @@ import {
 
 import { NavLink, useNavigate } from "react-router-dom";
 import { Offcanvas } from "bootstrap";
-import axios from "axios";
+import axiosInstance from "../../apis/axiosInstance.js";
 import "./Sidebar.css";
 import { showPromise } from "../../utils/toast";
 import { USER_API_END_POINT } from "../../apis/apis.js";
@@ -52,15 +52,16 @@ const Sidebar = ({ userRole, userName }) => {
 
   const handleLogout = async () => {
     try {
-      const request = axios.get(`${USER_API_END_POINT}/logout`, {
-        withCredentials: true,
-      });
+      const request = axiosInstance.get(`${USER_API_END_POINT}/logout`);
 
       await showPromise(request, {
         pending: "Logging out...",
         success: "Logout successful!",
         error: "Failed to logout",
       });
+
+      // Clear token from localStorage (used for cross-domain auth)
+      localStorage.removeItem("token");
       dispatch(logout());
 
       navigate("/login", { replace: true });

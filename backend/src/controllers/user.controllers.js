@@ -242,7 +242,7 @@ const loginUser = async (req, res) => {
     // Generate token
     const token = generateToken(user._id);
 
-    // Store token in HTTP-only cookie
+    // Store token in HTTP-only cookie (works for same-domain / localhost)
     res.cookie("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
@@ -253,6 +253,8 @@ const loginUser = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Login successful",
+      // Also return token in body so cross-domain clients can use Authorization header
+      token,
       user: {
         id: user._id,
         name: user.name,
