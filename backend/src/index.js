@@ -3,7 +3,7 @@ const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const path = require("path");
 require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
-
+// const rotuues = app();
 // all require
 const connectDB = require("./config/connection");
 
