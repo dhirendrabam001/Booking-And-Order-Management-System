@@ -1,12 +1,124 @@
 const jwt = require("jsonwebtoken");
 const { User } = require("../models/user.models");
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const getAllUsers = async (req, res) => {
+  try {
+    const rawPage = req.query.page === undefined ? "1" : req.query.page;
+    const rawLimit = req.query.limit === undefined ? "10" : req.query.limit;
+    const page = Number(rawPage);
+    const requestedLimit = Number(rawLimit);
+
+    if (!Number.isSafeInteger(page) || page < 1) {
+      return res.status(400).json({
+        success: false,
+        message: "Page must be a positive integer",
+      });
+    }
+
+    if (!Number.isInteger(requestedLimit) || requestedLimit < 1) {
+      return res.status(400).json({
+        success: false,
+        message: "Limit must be a positive integer",
+      });
+    }
+
+    const limit = Math.min(requestedLimit, 100);
+    const search =
+      typeof req.query.search === "string" ? req.query.search.trim() : "";
+    const role = req.query.role || "";
+    const sort = req.query.sort || "newest";
+    const sortOptions = {
+      newest: { createdAt: -1 },
+      oldest: { createdAt: 1 },
+      "name-asc": { name: 1 },
+      "name-desc": { name: -1 },
+    };
+
+    if (req.query.search !== undefined && typeof req.query.search !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Search must be a string",
+      });
+    }
+
+    if (search.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Search cannot exceed 100 characters",
+      });
+    }
+
+    if (role && !["customer", "admin"].includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user role filter",
+      });
+    }
+
+    if (
+      typeof sort !== "string" ||
+      !Object.prototype.hasOwnProperty.call(sortOptions, sort)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid sort option",
+      });
+    }
+
+    const filter = {};
+    if (role) filter.role = role;
+    if (search) {
+      const searchExpression = new RegExp(escapeRegex(search), "i");
+      filter.$or = [{ name: searchExpression }, { email: searchExpression }];
+    }
+
+    const [users, total, totalUsers, customers, administrators] =
+      await Promise.all([
+        User.find(filter)
+          .select("_id name email role createdAt")
+          .sort(sortOptions[sort])
+          .skip((page - 1) * limit)
+          .limit(limit)
+          .lean(),
+        User.countDocuments(filter),
+        User.countDocuments(),
+        User.countDocuments({ role: "customer" }),
+        User.countDocuments({ role: "admin" }),
+      ]);
+
+    return res.status(200).json({
+      success: true,
+      users,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+      summary: {
+        totalUsers,
+        customers,
+        administrators,
+      },
+    });
+  } catch (error) {
+    console.error("Admin get users error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch users",
+    });
+  }
+};
+
 // Generate JWT Token
 const generateToken = (userId) => {
   return jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: "1d" });
 };
 
 // Register User
+
 const registerUser = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -27,7 +139,6 @@ const registerUser = async (req, res) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-
     // Check existing user
     const existingUser = await User.findOne({
       email: normalizedEmail,
@@ -42,9 +153,10 @@ const registerUser = async (req, res) => {
 
     // Create user (password is hashed by User Model)
     await User.create({
-      name,
+      name: name.trim(),
       email: normalizedEmail,
       password,
+      role: "customer",
     });
 
     return res.status(201).json({
@@ -200,4 +312,5 @@ module.exports = {
   loginUser,
   me,
   logoutUser,
+  getAllUsers,
 };

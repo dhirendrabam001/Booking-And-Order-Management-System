@@ -48,10 +48,14 @@ app.get("/me", (req, res) => {
 
 // routes
 const userRoutes = require("./routes/user.routes");
-
+const servicesRoutes = require("./routes/services.routes");
+const bookingsRoutes = require("./routes/booking.routes");
+const dashboardRoutes = require("./routes/dashboard.routes");
 // apis
 app.use("/api/user", userRoutes);
-
+app.use("/api/services", servicesRoutes);
+app.use("/api/bookings", bookingsRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 const port = process.env.PORT || 1000;
 
 const startServer = async () => {

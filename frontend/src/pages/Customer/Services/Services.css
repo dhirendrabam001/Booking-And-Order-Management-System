@@ -135,6 +135,39 @@
   color: var(--ink-primary);
 }
 
+.services-category-filter label {
+  color: var(--ink-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.services-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+  color: var(--ink-secondary);
+  font-size: 12px;
+}
+
+.services-pagination button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 11px;
+  color: var(--ink-primary);
+  background: var(--surface-card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  font-size: 12px;
+}
+
+.services-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Results Heading */
 
 .services-results-header {
@@ -155,6 +188,21 @@
   color: var(--ink-muted);
   font-size: 12px;
   margin: 0;
+}
+
+.services-clear-filters {
+  padding: 8px 11px;
+  color: var(--ink-secondary);
+  background: var(--surface-card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.services-clear-filters:hover {
+  color: var(--ink-primary);
+  background: var(--surface-hover);
 }
 
 /* Services Grid */

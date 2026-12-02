@@ -1,95 +1,21 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
 import {
-  Search,
   CalendarDays,
-  Clock,
-  Eye,
-  XCircle,
-  ClipboardList,
   CheckCircle2,
-  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  Clock,
+  Search,
+  XCircle,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import "./MyBookings.css";
+import useBookingActions from "../../../hooks/useBookingActions.jsx";
+import useBookingList from "../../../hooks/useBookingList.jsx";
+import type { BookingRecord, BookingStatus } from "../../../types/booking";
 
-type BookingStatus =
-  | "PENDING"
-  | "CONFIRMED"
-  | "IN_PROGRESS"
-  | "COMPLETED"
-  | "CANCELLED";
-
-interface Booking {
-  id: number;
-  bookingNumber: string;
-  serviceName: string;
-  category: string;
-  bookingDate: string;
-  bookingTime: string;
-  price: number;
-  status: BookingStatus;
-  createdAt: string;
-}
-
-const initialBookings: Booking[] = [
-  {
-    id: 1,
-    bookingNumber: "BK-1001",
-    serviceName: "Website Development",
-    category: "Development",
-    bookingDate: "2026-12-03",
-    bookingTime: "10:00",
-    price: 15000,
-    status: "CONFIRMED",
-    createdAt: "2026-11-25",
-  },
-  {
-    id: 2,
-    bookingNumber: "BK-1002",
-    serviceName: "UI/UX Design",
-    category: "Design",
-    bookingDate: "2026-12-05",
-    bookingTime: "11:30",
-    price: 8000,
-    status: "PENDING",
-    createdAt: "2026-11-26",
-  },
-  {
-    id: 3,
-    bookingNumber: "BK-1003",
-    serviceName: "Digital Marketing",
-    category: "Marketing",
-    bookingDate: "2026-11-25",
-    bookingTime: "14:00",
-    price: 12000,
-    status: "COMPLETED",
-    createdAt: "2026-11-15",
-  },
-  {
-    id: 4,
-    bookingNumber: "BK-1004",
-    serviceName: "Mobile App Development",
-    category: "Development",
-    bookingDate: "2026-12-08",
-    bookingTime: "09:30",
-    price: 25000,
-    status: "IN_PROGRESS",
-    createdAt: "2026-11-27",
-  },
-  {
-    id: 5,
-    bookingNumber: "BK-1005",
-    serviceName: "SEO Optimization",
-    category: "Marketing",
-    bookingDate: "2026-12-10",
-    bookingTime: "13:00",
-    price: 6000,
-    status: "PENDING",
-    createdAt: "2026-11-28",
-  },
-];
-
-const statusOptions: (BookingStatus | "ALL")[] = [
+const statusOptions: Array<BookingStatus | "ALL"> = [
   "ALL",
   "PENDING",
   "CONFIRMED",
@@ -98,116 +24,139 @@ const statusOptions: (BookingStatus | "ALL")[] = [
   "CANCELLED",
 ];
 
-function formatDate(date: string) {
-  return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+const formatDate = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+    timeZone: "UTC",
     month: "short",
     day: "numeric",
     year: "numeric",
   });
-}
 
-function formatTime(time: string) {
-  const [hours, minutes] = time.split(":").map(Number);
-  const date = new Date();
-  date.setHours(hours, minutes, 0, 0);
-
-  return date.toLocaleTimeString("en-US", {
+const formatTime = (time: string) => {
+  return new Date(`2000-01-01T${time}:00+05:45`).toLocaleTimeString("en-US", {
+    timeZone: "Asia/Kathmandu",
     hour: "numeric",
     minute: "2-digit",
   });
-}
+};
+
+const formatBookingId = (id: string) => id.slice(-8).toUpperCase();
+const formatStatus = (status: BookingStatus) => status.replace("_", " ");
+
+const getServiceName = (booking: BookingRecord) =>
+  typeof booking.service === "object"
+    ? booking.service?.name || "Service removed"
+    : "Service removed";
+
+const getServiceCategory = (booking: BookingRecord) =>
+  typeof booking.service === "object" ? booking.service?.category || "-" : "-";
+
+const getStatusClass = (status: BookingStatus) => {
+  switch (status) {
+    case "PENDING":
+      return "pending";
+    case "CONFIRMED":
+      return "confirmed";
+    case "IN_PROGRESS":
+      return "in-progress";
+    case "COMPLETED":
+      return "completed";
+    case "CANCELLED":
+      return "cancelled";
+    default:
+      return "";
+  }
+};
 
 function MyBookings() {
-  const [bookings, setBookings] = useState(initialBookings);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<BookingStatus | "ALL">(
     "ALL",
   );
+  const [page, setPage] = useState(1);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [cancellingId, setCancellingId] = useState("");
+  const limit = 10;
+
+  const {
+    bookings,
+    pagination,
+    loading,
+    error,
+  } = useBookingList({
+    scope: "customer",
+    page,
+    limit,
+    status: selectedStatus === "ALL" ? "" : selectedStatus,
+    refreshKey,
+  });
+  const { cancelBooking } = useBookingActions();
 
   const filteredBookings = useMemo(() => {
-    return bookings.filter((booking) => {
-      const search = searchTerm.toLowerCase();
+    const search = searchTerm.trim().toLowerCase();
+    if (!search) return bookings;
 
-      const matchesSearch =
-        booking.bookingNumber.toLowerCase().includes(search) ||
-        booking.serviceName.toLowerCase().includes(search);
+    return bookings.filter((booking: BookingRecord) => {
+      const serviceName = getServiceName(booking);
+      const id = String(booking._id || "");
 
-      const matchesStatus =
-        selectedStatus === "ALL" || booking.status === selectedStatus;
-
-      return matchesSearch && matchesStatus;
+      return (
+        id.toLowerCase().includes(search) ||
+        formatBookingId(id).toLowerCase().includes(search) ||
+        serviceName.toLowerCase().includes(search)
+      );
     });
-  }, [bookings, searchTerm, selectedStatus]);
+  }, [bookings, searchTerm]);
 
-  const totalBookings = bookings.length;
+  const totalPages = Math.max(1, pagination?.totalPages || 1);
+  const currentPage = Math.min(page, totalPages);
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
 
   const pendingBookings = bookings.filter(
-    (booking) => booking.status === "PENDING",
+    (booking: BookingRecord) => booking.status === "PENDING",
   ).length;
-
   const activeBookings = bookings.filter(
-    (booking) =>
+    (booking: BookingRecord) =>
       booking.status === "CONFIRMED" || booking.status === "IN_PROGRESS",
   ).length;
-
   const completedBookings = bookings.filter(
-    (booking) => booking.status === "COMPLETED",
+    (booking: BookingRecord) => booking.status === "COMPLETED",
   ).length;
 
-  const handleCancelBooking = (bookingId: number) => {
-    const booking = bookings.find((item) => item.id === bookingId);
+  const handleCancelBooking = async (booking: BookingRecord) => {
+    if (booking.status !== "PENDING" && booking.status !== "CONFIRMED") return;
 
-    if (!booking) return;
-
-    if (booking.status !== "PENDING" && booking.status !== "CONFIRMED") {
+    const bookingId = String(booking._id);
+    if (
+      !window.confirm(
+        `Are you sure you want to cancel booking ${formatBookingId(bookingId)}?`,
+      )
+    ) {
       return;
     }
 
-    const confirmed = window.confirm(
-      `Are you sure you want to cancel booking ${booking.bookingNumber}?`,
-    );
-
-    if (!confirmed) return;
-
-    setBookings((currentBookings) =>
-      currentBookings.map((item) =>
-        item.id === bookingId ? { ...item, status: "CANCELLED" } : item,
-      ),
-    );
-  };
-
-  const getStatusClass = (status: BookingStatus) => {
-    switch (status) {
-      case "PENDING":
-        return "pending";
-
-      case "CONFIRMED":
-        return "confirmed";
-
-      case "IN_PROGRESS":
-        return "in-progress";
-
-      case "COMPLETED":
-        return "completed";
-
-      case "CANCELLED":
-        return "cancelled";
-
-      default:
-        return "";
+    setCancellingId(bookingId);
+    try {
+      const cancelledBooking = await cancelBooking(bookingId);
+      if (cancelledBooking) {
+        setPage(1);
+        setRefreshKey((key) => key + 1);
+      }
+    } finally {
+      setCancellingId("");
     }
   };
 
   return (
     <div className="my-bookings-page">
-      {/* Page Header */}
       <div className="my-bookings-header">
         <div>
           <span className="my-bookings-eyebrow">BOOKING MANAGEMENT</span>
-
           <h2>My Bookings</h2>
-
-          <p>View and manage all your service booking requests.</p>
+          <p>View your service booking history and cancel eligible bookings.</p>
         </div>
 
         <Link to="/services" className="new-booking-btn">
@@ -215,16 +164,14 @@ function MyBookings() {
         </Link>
       </div>
 
-      {/* Statistics */}
       <div className="my-bookings-stats">
         <div className="my-booking-stat-card">
           <div className="my-booking-stat-icon total">
             <ClipboardList size={20} />
           </div>
-
           <div>
-            <span>Total Bookings</span>
-            <h3>{totalBookings}</h3>
+            <span>Matching Bookings</span>
+            <h3>{pagination?.total ?? 0}</h3>
           </div>
         </div>
 
@@ -232,20 +179,18 @@ function MyBookings() {
           <div className="my-booking-stat-icon pending">
             <Clock size={20} />
           </div>
-
           <div>
-            <span>Pending</span>
+            <span>Pending on this page</span>
             <h3>{pendingBookings}</h3>
           </div>
         </div>
 
         <div className="my-booking-stat-card">
           <div className="my-booking-stat-icon active">
-            <AlertCircle size={20} />
+            <Clock size={20} />
           </div>
-
           <div>
-            <span>Active</span>
+            <span>Active on this page</span>
             <h3>{activeBookings}</h3>
           </div>
         </div>
@@ -254,56 +199,64 @@ function MyBookings() {
           <div className="my-booking-stat-icon completed">
             <CheckCircle2 size={20} />
           </div>
-
           <div>
-            <span>Completed</span>
+            <span>Completed on this page</span>
             <h3>{completedBookings}</h3>
           </div>
         </div>
       </div>
 
-      {/* Booking List */}
       <div className="my-bookings-content">
         <div className="my-bookings-list-header">
           <div>
             <h4>Booking History</h4>
             <p>
-              {filteredBookings.length} booking
-              {filteredBookings.length !== 1 ? "s" : ""} found
+              {loading
+                ? "Loading bookings..."
+                : `${pagination?.total ?? 0} booking${
+                    pagination?.total === 1 ? "" : "s"
+                  } found`}
             </p>
           </div>
         </div>
 
-        {/* Search and Filter */}
         <div className="my-bookings-filters">
           <div className="my-bookings-search">
             <Search size={18} />
-
             <input
-              type="text"
-              placeholder="Search by service or booking ID..."
+              type="search"
+              placeholder="Search this page by service or booking ID..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              aria-label="Search bookings on this page"
             />
           </div>
 
           <select
             value={selectedStatus}
-            onChange={(e) =>
-              setSelectedStatus(e.target.value as BookingStatus | "ALL")
-            }
+            onChange={(event) => {
+              setSelectedStatus(event.target.value as BookingStatus | "ALL");
+              setPage(1);
+            }}
             aria-label="Filter bookings by status"
           >
             {statusOptions.map((status) => (
               <option key={status} value={status}>
-                {status === "ALL" ? "All Statuses" : status.replace("_", " ")}
+                {status === "ALL" ? "All Statuses" : formatStatus(status)}
               </option>
             ))}
           </select>
         </div>
 
-        {/* Table */}
-        {filteredBookings.length > 0 ? (
+        {loading ? (
+          <div className="my-bookings-empty" role="status">
+            <p>Loading your bookings...</p>
+          </div>
+        ) : error ? (
+          <div className="my-bookings-empty" role="alert">
+            <p>{error}</p>
+          </div>
+        ) : filteredBookings.length > 0 ? (
           <div className="my-bookings-table-wrapper">
             <table className="my-bookings-table">
               <thead>
@@ -316,81 +269,72 @@ function MyBookings() {
                   <th>ACTIONS</th>
                 </tr>
               </thead>
-
               <tbody>
-                {filteredBookings.map((booking) => {
+                {filteredBookings.map((booking: BookingRecord) => {
+                  const bookingId = String(booking._id);
                   const canCancel =
                     booking.status === "PENDING" ||
                     booking.status === "CONFIRMED";
 
                   return (
-                    <tr key={booking.id}>
+                    <tr key={bookingId}>
                       <td>
                         <span className="booking-id">
-                          {booking.bookingNumber}
+                          {formatBookingId(bookingId)}
                         </span>
                       </td>
-
                       <td>
                         <div className="booking-service-cell">
-                          <strong>{booking.serviceName}</strong>
-                          <span>{booking.category}</span>
+                          <strong>
+                            {getServiceName(booking)}
+                          </strong>
+                          <span>{getServiceCategory(booking)}</span>
                         </div>
                       </td>
-
                       <td>
                         <div className="booking-date-cell">
                           <span>
                             <CalendarDays size={14} />
                             {formatDate(booking.bookingDate)}
                           </span>
-
                           <small>
                             <Clock size={13} />
                             {formatTime(booking.bookingTime)}
                           </small>
                         </div>
                       </td>
-
                       <td>
                         <strong className="booking-price">
-                          NPR {booking.price.toLocaleString("en-IN")}
+                          NPR{" "}
+                          {Number(booking.servicePrice || 0).toLocaleString(
+                            "en-IN",
+                          )}
                         </strong>
                       </td>
-
                       <td>
                         <span
                           className={`booking-status-badge ${getStatusClass(
                             booking.status,
                           )}`}
                         >
-                          {booking.status.replace("_", " ")}
+                          {formatStatus(booking.status)}
                         </span>
                       </td>
-
                       <td>
-                        <div className="booking-action-buttons">
-                          <Link
-                            to={`/my-bookings/${booking.id}`}
-                            className="booking-view-btn"
-                            title="View booking details"
-                            aria-label={`View ${booking.bookingNumber}`}
+                        {canCancel && (
+                          <button
+                            type="button"
+                            className="booking-cancel-btn"
+                            title="Cancel booking"
+                            aria-label={`Cancel booking ${formatBookingId(
+                              bookingId,
+                            )}`}
+                            disabled={cancellingId === bookingId}
+                            onClick={() => handleCancelBooking(booking)}
                           >
-                            <Eye size={16} />
-                          </Link>
-
-                          {canCancel && (
-                            <button
-                              type="button"
-                              className="booking-cancel-btn"
-                              title="Cancel booking"
-                              aria-label={`Cancel ${booking.bookingNumber}`}
-                              onClick={() => handleCancelBooking(booking.id)}
-                            >
-                              <XCircle size={16} />
-                            </button>
-                          )}
-                        </div>
+                            <XCircle size={16} />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   );
@@ -403,23 +347,56 @@ function MyBookings() {
             <div className="my-bookings-empty-icon">
               <ClipboardList size={27} />
             </div>
-
-            <h5>No bookings found</h5>
-
+            <h5>{error ? "Unable to load bookings" : "No bookings found"}</h5>
             <p>
-              There are no bookings matching your search or selected filter.
+              {error ||
+                "There are no bookings matching your search or selected filter."}
             </p>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSearchTerm("");
-                setSelectedStatus("ALL");
-              }}
-            >
-              Clear Filters
-            </button>
+            {!error && (searchTerm || selectedStatus !== "ALL") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm("");
+                  setSelectedStatus("ALL");
+                  setPage(1);
+                }}
+              >
+                Clear Filters
+              </button>
+            )}
           </div>
+        )}
+
+        {!loading && !error && (
+          <>
+            <div className="booking-table-footer">
+              Showing {filteredBookings.length} on this page of{" "}
+              {pagination?.total ?? 0} bookings
+            </div>
+            {totalPages > 1 && (
+              <nav className="booking-pagination" aria-label="Booking pages">
+                <button
+                  type="button"
+                  onClick={() => setPage(currentPage - 1)}
+                  disabled={currentPage === 1}
+                >
+                  <ChevronLeft size={16} />
+                  Previous
+                </button>
+                <span>
+                  Page {currentPage} of {totalPages}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPage(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                >
+                  Next
+                  <ChevronRight size={16} />
+                </button>
+              </nav>
+            )}
+          </>
         )}
       </div>
     </div>

@@ -1,10 +1,48 @@
 import { ArrowRight, Layers, Lock, Mail, User } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 import "./Register.css";
+import { showPromise } from "../../utils/toast";
+import { USER_API_END_POINT } from "../../apis/apis.Js";
 
 const Register = () => {
-  const [role, setRole] = useState<"CUSTOMER" | "ADMIN">("CUSTOMER");
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [input, setInput] = useState({
+    name: "",
+    email: "",
+    password: "",
+  });
+
+  const changeHandler = (e) => {
+    const { name, value } = e.target;
+    setInput((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const submitHandler = async (e) => {
+    e.preventDefault();
+    if (loading) return;
+
+    setLoading(true);
+    try {
+      const request = axios.post(`${USER_API_END_POINT}/register`, input, {
+        withCredentials: true,
+      });
+
+      await showPromise(request, {
+        pending: "Creating account...",
+        success: "Account Created Successfully!",
+        error: "Failed to create account 😢",
+      });
+
+      navigate("/login");
+    } catch (error) {
+      console.error("Registration failed:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <main className="register-page">
@@ -29,30 +67,7 @@ const Register = () => {
           </p>
         </header>
 
-        <form className="register-form">
-          <fieldset className="register-role-group">
-            <legend className="register-role-legend">Create account as</legend>
-            <div className="register-role-options">
-              {(["CUSTOMER", "ADMIN"] as const).map((option) => (
-                <label
-                  key={option}
-                  className={`register-role-option ${
-                    role === option ? "selected" : ""
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="role"
-                    value={option}
-                    checked={role === option}
-                    onChange={() => setRole(option)}
-                  />
-                  <span>{option === "CUSTOMER" ? "Customer" : "Admin"}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
+        <form className="register-form" onSubmit={submitHandler}>
           <div className="register-field">
             <label className="register-label" htmlFor="register-name">
               Full name
@@ -67,9 +82,12 @@ const Register = () => {
                 id="register-name"
                 type="text"
                 className="register-input"
+                name="name"
+                value={input.name}
                 placeholder="Dhiren Bam"
                 autoComplete="name"
                 required
+                onChange={changeHandler}
               />
             </div>
           </div>
@@ -88,9 +106,12 @@ const Register = () => {
                 id="register-email"
                 type="email"
                 className="register-input"
+                name="email"
+                value={input.email}
                 placeholder="name@company.com"
                 autoComplete="email"
                 required
+                onChange={changeHandler}
               />
             </div>
           </div>
@@ -109,29 +130,19 @@ const Register = () => {
                 id="register-password"
                 type="password"
                 className="register-input"
+                name="password"
+                value={input.password}
                 placeholder="At least 8 characters"
                 autoComplete="new-password"
+                minLength={8}
                 required
+                onChange={changeHandler}
               />
             </div>
           </div>
 
-          <label className="register-terms">
-            <input type="checkbox" className="register-checkbox" required />
-            <span>
-              I agree to the{" "}
-              <a href="#terms" className="register-link-inline">
-                Terms of Service
-              </a>{" "}
-              and{" "}
-              <a href="#privacy" className="register-link-inline">
-                Privacy Policy
-              </a>
-            </span>
-          </label>
-
-          <button type="submit" className="register-submit">
-            <span>Create account</span>
+          <button type="submit" className="register-submit" disabled={loading}>
+            <span>{loading ? "Creating account..." : "Create account"}</span>
             <ArrowRight size={16} aria-hidden="true" />
           </button>
         </form>

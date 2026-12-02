@@ -75,6 +75,34 @@
   padding: 24px;
 }
 
+.auth-route-state {
+  display: grid;
+  min-height: 100dvh;
+  place-content: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--ink-primary);
+  background: var(--surface-canvas);
+  text-align: center;
+}
+
+.auth-route-state p {
+  max-width: 420px;
+  margin: 0;
+  color: var(--ink-secondary);
+}
+
+.auth-route-state button {
+  justify-self: center;
+  padding: 9px 14px;
+  color: var(--ink-on-brand);
+  background: var(--brand);
+  border: 0;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 @media (max-width: 991.98px) {
   .app-main {
     width: 100%;

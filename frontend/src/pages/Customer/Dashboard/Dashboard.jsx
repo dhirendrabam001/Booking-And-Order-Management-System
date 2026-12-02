@@ -8,116 +8,118 @@ import {
   Plus,
   BriefcaseBusiness,
 } from "lucide-react";
-
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 import "./Dashboard.css";
+import useDashboardData from "../../../hooks/useDashboardData.jsx";
 
-interface Booking {
-  id: string;
-  service: string;
-  date: string;
-  time: string;
-  amount: number;
-  status: "PENDING" | "CONFIRMED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
-}
+const getStatusClass = (status) => {
+  switch (status) {
+    case "PENDING":
+      return "booking-status pending";
+    case "CONFIRMED":
+      return "booking-status confirmed";
+    case "IN_PROGRESS":
+      return "booking-status in-progress";
+    case "COMPLETED":
+      return "booking-status completed";
+    case "CANCELLED":
+      return "booking-status cancelled";
+    default:
+      return "booking-status";
+  }
+};
+
+const formatBookingId = (id) => String(id || "").slice(-8).toUpperCase();
+
+const formatDate = (date) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+    timeZone: "UTC",
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+  });
+
+const formatTime = (time) =>
+  new Date(`2000-01-01T${time}:00+05:45`).toLocaleTimeString("en-US", {
+    timeZone: "Asia/Kathmandu",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 
 const Dashboard = () => {
-  // Temporary dashboard statistics
+  const { dashboard, loading, error } = useDashboardData("customer");
+  const user = useSelector((state) => state.auth.user);
+
+  if (!dashboard && loading) {
+    return (
+      <main className="customer-dashboard" role="status">
+        <p>Loading your dashboard...</p>
+      </main>
+    );
+  }
+
+  if (!dashboard && error) {
+    return (
+      <main className="customer-dashboard" role="alert">
+        <p>{error}</p>
+      </main>
+    );
+  }
+
+  if (!dashboard) {
+    return (
+      <main className="customer-dashboard" role="alert">
+        <p>Dashboard data is unavailable.</p>
+      </main>
+    );
+  }
+
   const statistics = [
     {
       title: "Total Bookings",
-      value: "12",
+      value: dashboard.total,
       description: "All your bookings",
       icon: ClipboardList,
       className: "stat-blue",
     },
     {
       title: "Pending",
-      value: "03",
+      value: dashboard.pending,
       description: "Awaiting confirmation",
       icon: Clock,
       className: "stat-orange",
     },
     {
       title: "Confirmed",
-      value: "04",
+      value: dashboard.confirmed,
       description: "Ready for service",
       icon: CalendarDays,
       className: "stat-purple",
     },
     {
       title: "Completed",
-      value: "05",
+      value: dashboard.completed,
       description: "Successfully completed",
       icon: CheckCircle2,
       className: "stat-green",
     },
   ];
-
-  // Temporary booking data
-  const recentBookings: Booking[] = [
-    {
-      id: "BK-1001",
-      service: "Website Development",
-      date: "Dec 03, 2026",
-      time: "10:00 AM",
-      amount: 15000,
-      status: "CONFIRMED",
-    },
-    {
-      id: "BK-1002",
-      service: "UI/UX Design",
-      date: "Dec 05, 2026",
-      time: "11:30 AM",
-      amount: 8000,
-      status: "PENDING",
-    },
-    {
-      id: "BK-1003",
-      service: "Digital Marketing",
-      date: "Nov 25, 2026",
-      time: "02:00 PM",
-      amount: 12000,
-      status: "COMPLETED",
-    },
-    {
-      id: "BK-1004",
-      service: "Mobile App Development",
-      date: "Dec 08, 2026",
-      time: "09:30 AM",
-      amount: 25000,
-      status: "IN_PROGRESS",
-    },
-  ];
-
-  const getStatusClass = (status: Booking["status"]) => {
-    switch (status) {
-      case "PENDING":
-        return "booking-status pending";
-
-      case "CONFIRMED":
-        return "booking-status confirmed";
-
-      case "IN_PROGRESS":
-        return "booking-status in-progress";
-
-      case "COMPLETED":
-        return "booking-status completed";
-
-      case "CANCELLED":
-        return "booking-status cancelled";
-
-      default:
-        return "booking-status";
-    }
-  };
+  const recentBookings = dashboard.recentBookings || [];
 
   return (
     <div className="customer-dashboard">
-      {/* Welcome Section */}
+      {error && (
+        <div className="dashboard-error" role="alert">
+          {error}
+        </div>
+      )}
+
       <div className="dashboard-welcome d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div>
-          <h1>Welcome back, Dhirendra!</h1>
+          <h1>
+            Welcome back{user?.name ? `, ${user.name}` : ""}!
+          </h1>
           <p>Manage your bookings and explore services from your dashboard.</p>
         </div>
 
@@ -127,7 +129,6 @@ const Dashboard = () => {
         </Link>
       </div>
 
-      {/* Statistics */}
       <div className="row g-3 dashboard-stats">
         {statistics.map((item) => {
           const Icon = item.icon;
@@ -137,14 +138,11 @@ const Dashboard = () => {
               <div className="dashboard-stat-card">
                 <div className="d-flex align-items-center justify-content-between">
                   <span className="stat-title">{item.title}</span>
-
                   <div className={`stat-icon ${item.className}`}>
                     <Icon size={20} />
                   </div>
                 </div>
-
                 <h2 className="stat-value">{item.value}</h2>
-
                 <p className="stat-description">{item.description}</p>
               </div>
             </div>
@@ -152,7 +150,6 @@ const Dashboard = () => {
         })}
       </div>
 
-      {/* Quick Actions */}
       <div className="dashboard-section">
         <div className="dashboard-section-heading">
           <div>
@@ -167,12 +164,10 @@ const Dashboard = () => {
               <div className="quick-action-icon">
                 <BriefcaseBusiness size={21} />
               </div>
-
               <div className="quick-action-content">
                 <h3>Explore Services</h3>
                 <p>Find and book services that match your needs.</p>
               </div>
-
               <ArrowUpRight size={19} className="quick-action-arrow" />
             </Link>
           </div>
@@ -182,26 +177,22 @@ const Dashboard = () => {
               <div className="quick-action-icon">
                 <CalendarDays size={21} />
               </div>
-
               <div className="quick-action-content">
                 <h3>My Bookings</h3>
                 <p>View and manage all your service bookings.</p>
               </div>
-
               <ArrowUpRight size={19} className="quick-action-arrow" />
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Recent Bookings */}
       <div className="dashboard-section">
         <div className="dashboard-section-heading">
           <div>
             <h2>Recent Bookings</h2>
-            <p>Keep track of your latest service requests.</p>
+            <p>Your latest service booking activity.</p>
           </div>
-
           <Link to="/my-bookings" className="view-all-link">
             View All
             <ArrowRight size={16} />
@@ -215,37 +206,41 @@ const Dashboard = () => {
                 <tr>
                   <th>Booking ID</th>
                   <th>Service</th>
-                  <th>Date & Time</th>
+                  <th>Date &amp; Time</th>
                   <th>Amount</th>
                   <th>Status</th>
                 </tr>
               </thead>
-
               <tbody>
                 {recentBookings.length > 0 ? (
                   recentBookings.map((booking) => (
-                    <tr key={booking.id}>
+                    <tr key={booking._id}>
                       <td>
-                        <span className="booking-id">{booking.id}</span>
+                        <span className="booking-id">
+                          {formatBookingId(booking._id)}
+                        </span>
                       </td>
-
                       <td>
                         <span className="booking-service">
-                          {booking.service}
+                          {booking.service?.name || "Service removed"}
                         </span>
                       </td>
-
                       <td>
-                        <div className="booking-date">{booking.date}</div>
-                        <div className="booking-time">{booking.time}</div>
+                        <div className="booking-date">
+                          {formatDate(booking.bookingDate)}
+                        </div>
+                        <div className="booking-time">
+                          {formatTime(booking.bookingTime)}
+                        </div>
                       </td>
-
                       <td>
                         <span className="booking-amount">
-                          NPR {booking.amount.toLocaleString("en-IN")}
+                          NPR{" "}
+                          {Number(booking.servicePrice || 0).toLocaleString(
+                            "en-IN",
+                          )}
                         </span>
                       </td>
-
                       <td>
                         <span className={getStatusClass(booking.status)}>
                           {booking.status.replace("_", " ")}
@@ -259,7 +254,7 @@ const Dashboard = () => {
                       <div className="dashboard-empty-state">
                         <ClipboardList size={30} />
                         <h3>No bookings yet</h3>
-                        <p>Start by exploring our available services.</p>
+                        <p>Start by exploring available services.</p>
                         <Link to="/services" className="dashboard-primary-btn">
                           Browse Services
                         </Link>

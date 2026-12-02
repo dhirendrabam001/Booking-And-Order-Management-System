@@ -1,127 +1,104 @@
-import { useState, type FormEvent } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   CalendarDays,
   Clock,
   BriefcaseBusiness,
-  CheckCircle2,
   ShieldCheck,
 } from "lucide-react";
 import "./CreateBooking.css";
+import useGetServiceDetails from "../../../hooks/useGetServiceDetails.jsx";
+import useBookingActions from "../../../hooks/useBookingActions.jsx";
+import { showError } from "../../../utils/toast";
 
-interface Service {
-  id: number;
-  name: string;
-  category: string;
-  description: string;
-  price: number;
-  duration: string;
-  available: boolean;
-}
+const getKathmanduDateTime = () => {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kathmandu",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const part = (type) => parts.find((item) => item.type === type)?.value || "";
 
-const servicesData: Service[] = [
-  {
-    id: 1,
-    name: "Website Development",
-    category: "Development",
-    description:
-      "Professional and responsive website development for your business.",
-    price: 15000,
-    duration: "5-7 Days",
-    available: true,
-  },
-  {
-    id: 2,
-    name: "UI/UX Design",
-    category: "Design",
-    description: "Clean and user-friendly designs for digital products.",
-    price: 8000,
-    duration: "3-5 Days",
-    available: true,
-  },
-  {
-    id: 3,
-    name: "Mobile App Development",
-    category: "Development",
-    description: "Modern mobile application development for Android and iOS.",
-    price: 25000,
-    duration: "10-15 Days",
-    available: true,
-  },
-  {
-    id: 4,
-    name: "Digital Marketing",
-    category: "Marketing",
-    description: "Improve your online visibility and reach more customers.",
-    price: 12000,
-    duration: "7 Days",
-    available: true,
-  },
-  {
-    id: 5,
-    name: "SEO Optimization",
-    category: "Marketing",
-    description: "Improve your website search visibility and organic traffic.",
-    price: 6000,
-    duration: "5 Days",
-    available: true,
-  },
-  {
-    id: 6,
-    name: "Logo Design",
-    category: "Design",
-    description: "Create a professional and memorable brand identity.",
-    price: 4000,
-    duration: "2-3 Days",
-    available: false,
-  },
-];
+  return {
+    date: `${part("year")}-${part("month")}-${part("day")}`,
+    time: `${part("hour")}:${part("minute")}`,
+  };
+};
 
 function CreateBooking() {
-  const { serviceId } = useParams<{ serviceId: string }>();
-
-  const service = servicesData.find((item) => item.id === Number(serviceId));
+  const { serviceId } = useParams();
+  const { service, loading, error } = useGetServiceDetails(serviceId);
+  const navigate = useNavigate();
+  const { createBooking } = useBookingActions();
+  const isAvailable = Boolean(service?.isActive && service?.isAvailable);
 
   const [bookingDate, setBookingDate] = useState("");
   const [bookingTime, setBookingTime] = useState("");
   const [bookingDetails, setBookingDetails] = useState("");
-  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { date: minDate, time: currentKathmanduTime } = getKathmanduDateTime();
 
-  // Get today's date in YYYY-MM-DD format for the date input.
-  const today = new Date();
-  const minDate = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, "0"),
-    String(today.getDate()).padStart(2, "0"),
-  ].join("-");
-
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage("");
 
-    if (!service || !service.available) {
-      setMessage("This service is currently unavailable.");
+    if (!service || !isAvailable) {
+      showError("This service is currently unavailable.");
       return;
     }
 
-    if (bookingDate < minDate) {
-      setMessage("Please select today or a future date.");
+    const now = getKathmanduDateTime();
+    if (
+      bookingDate < now.date ||
+      (bookingDate === now.date && bookingTime <= now.time)
+    ) {
+      showError("Please select a future date and time.");
       return;
     }
 
-    // API integration will be added later.
-    setMessage(
-      "Your form is valid. Connect the booking API to submit this booking.",
-    );
+    if (bookingDetails.length > 500) {
+      showError("Booking details must be 500 characters or fewer.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const booking = await createBooking({
+        serviceId: service._id || service.id,
+        bookingDate,
+        bookingTime,
+        details: bookingDetails.trim(),
+      });
+
+      if (booking) navigate("/my-bookings");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="create-booking-not-found" role="status">
+        <p>Loading service...</p>
+      </div>
+    );
+  }
 
   if (!service) {
     return (
-      <div className="create-booking-not-found">
+      <div
+        className="create-booking-not-found"
+        role={error ? "alert" : undefined}
+      >
         <BriefcaseBusiness size={36} />
-        <h3>Service Not Found</h3>
-        <p>Please select a valid service before creating a booking.</p>
+        <h3>{error ? "Unable to Load Service" : "Service Not Found"}</h3>
+        <p>
+          {error || "Please select a valid service before creating a booking."}
+        </p>
 
         <Link to="/services" className="create-booking-back-btn">
           <ArrowLeft size={16} />
@@ -131,9 +108,11 @@ function CreateBooking() {
     );
   }
 
+  const serviceUrlId = service._id || service.id;
+
   return (
     <div className="create-booking-page">
-      <Link to={`/services/${service.id}`} className="create-booking-back">
+      <Link to={`/services/${serviceUrlId}`} className="create-booking-back">
         <ArrowLeft size={17} />
         Back to Service Details
       </Link>
@@ -187,7 +166,7 @@ function CreateBooking() {
 
             <div className="booking-form-group">
               <label htmlFor="bookingTime">
-                Preferred Time <span>*</span>
+                Preferred Time (Nepal Time) <span>*</span>
               </label>
 
               <div className="booking-input-wrapper">
@@ -196,47 +175,40 @@ function CreateBooking() {
                 <input
                   id="bookingTime"
                   type="time"
+                  step="60"
+                  min={bookingDate === minDate ? currentKathmanduTime : undefined}
                   value={bookingTime}
                   onChange={(e) => setBookingTime(e.target.value)}
                   required
                 />
               </div>
 
-              <small>Select the time that works best for you.</small>
+              <small>Times are interpreted as Nepal Time (NPT).</small>
             </div>
 
             <div className="booking-form-group">
               <label htmlFor="bookingDetails">
-                Booking Details <span>*</span>
+                Booking Details (optional)
               </label>
 
               <textarea
                 id="bookingDetails"
                 rows={5}
-                minLength={10}
-                maxLength={1000}
+                maxLength={500}
                 placeholder="Describe your requirements or provide any additional information..."
                 value={bookingDetails}
                 onChange={(e) => setBookingDetails(e.target.value)}
-                required
               />
 
-              <small>{bookingDetails.length}/1000 characters</small>
+              <small>{bookingDetails.length}/500 characters</small>
             </div>
-
-            {message && (
-              <div className="booking-form-message" role="status">
-                <CheckCircle2 size={18} />
-                <p>{message}</p>
-              </div>
-            )}
 
             <button
               type="submit"
               className="create-booking-submit-btn"
-              disabled={!service.available}
+              disabled={!isAvailable || isSubmitting}
             >
-              Submit Booking Request
+              {isSubmitting ? "Submitting booking..." : "Submit Booking Request"}
             </button>
 
             <p className="booking-form-footer">
@@ -260,7 +232,7 @@ function CreateBooking() {
 
             <div>
               <h5>{service.name}</h5>
-              <span>{service.category}</span>
+              <span>{service.category || "Not specified"}</span>
             </div>
           </div>
 
@@ -270,22 +242,26 @@ function CreateBooking() {
 
           <div className="booking-summary-row">
             <span>Service Price</span>
-            <strong>NPR {service.price.toLocaleString("en-IN")}</strong>
+            <strong>
+              NPR {Number(service.price || 0).toLocaleString("en-IN")}
+            </strong>
           </div>
 
           <div className="booking-summary-row">
             <span>Estimated Duration</span>
-            <strong>{service.duration}</strong>
+            <strong>{service.duration || "To be confirmed"}</strong>
           </div>
 
           <div className="booking-summary-divider"></div>
 
           <div className="booking-summary-total">
             <span>Total Price</span>
-            <h3>NPR {service.price.toLocaleString("en-IN")}</h3>
+            <h3>
+              NPR {Number(service.price || 0).toLocaleString("en-IN")}
+            </h3>
           </div>
 
-          {!service.available && (
+          {!isAvailable && (
             <p className="booking-unavailable-message">
               This service is currently unavailable for booking.
             </p>

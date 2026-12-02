@@ -311,6 +311,33 @@
   font-size: 11px;
 }
 
+.booking-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-top: 15px;
+  color: var(--ink-secondary);
+  font-size: 12px;
+}
+
+.booking-pagination button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 11px;
+  color: var(--ink-primary);
+  background: var(--surface-card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  font-size: 12px;
+}
+
+.booking-pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Empty state */
 .booking-empty-state {
   display: flex;
@@ -515,6 +542,11 @@
 .booking-transition-btn:hover {
   border-color: var(--line-strong);
   filter: brightness(1.15);
+}
+
+.booking-transition-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .booking-no-transition {
