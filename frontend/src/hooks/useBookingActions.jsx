@@ -1,9 +1,9 @@
-import axios from "axios";
 import { useDispatch } from "react-redux";
 
 import { BOOKINGS_API_END_POINT } from "../apis/apis";
 import { upsertBooking } from "../redux/bookingsSlice";
 import { showError, showPromise } from "../utils/toast";
+import axiosInstance from "../apis/axiosInstance";
 
 const useBookingActions = () => {
   const dispatch = useDispatch();
@@ -11,9 +11,7 @@ const useBookingActions = () => {
   const createBooking = async (bookingData) => {
     try {
       const response = await showPromise(
-        axios.post(BOOKINGS_API_END_POINT, bookingData, {
-          withCredentials: true,
-        }),
+        axiosInstance.post(BOOKINGS_API_END_POINT, bookingData),
         {
           pending: "Creating booking...",
           success: "Booking created successfully.",
@@ -38,10 +36,9 @@ const useBookingActions = () => {
   const cancelBooking = async (bookingId) => {
     try {
       const response = await showPromise(
-        axios.patch(
+        axiosInstance.patch(
           `${BOOKINGS_API_END_POINT}/my-bookings/${bookingId}/cancel`,
           {},
-          { withCredentials: true },
         ),
         {
           pending: "Cancelling booking...",
@@ -72,10 +69,9 @@ const useBookingActions = () => {
   const updateBookingStatus = async (bookingId, status) => {
     try {
       const response = await showPromise(
-        axios.patch(
+        axiosInstance.patch(
           `${BOOKINGS_API_END_POINT}/admin/${bookingId}/status`,
           { status },
-          { withCredentials: true },
         ),
         {
           pending: "Updating booking status...",

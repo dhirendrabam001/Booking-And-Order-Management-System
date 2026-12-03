@@ -1,10 +1,10 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { DASHBOARD_API_END_POINT } from "../apis/apis";
 import { setDashboardData } from "../redux/dashboardSlice";
 import { showError } from "../utils/toast";
+import axiosInstance from "../apis/axiosInstance";
 
 const useDashboardData = (scope) => {
   const dispatch = useDispatch();
@@ -21,10 +21,9 @@ const useDashboardData = (scope) => {
       setError("");
 
       try {
-        const response = await axios.get(
+        const response = await axiosInstance.get(
           `${DASHBOARD_API_END_POINT}/${scope}`,
           {
-            withCredentials: true,
             signal: controller.signal,
           },
         );

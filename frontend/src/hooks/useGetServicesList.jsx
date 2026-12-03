@@ -1,9 +1,9 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
 
 import { useDispatch } from "react-redux";
 import { setAllServices } from "../redux/servicesSlice";
 import { SERVICES_API_END_POINT } from "../apis/apis";
+import axiosInstance from "../apis/axiosInstance";
 
 const useGetServicesList = () => {
   const dispatch = useDispatch();
@@ -19,8 +19,7 @@ const useGetServicesList = () => {
       setError("");
 
       try {
-        const res = await axios.get(`${SERVICES_API_END_POINT}/allServices`, {
-          withCredentials: true,
+        const res = await axiosInstance.get(`${SERVICES_API_END_POINT}/allServices`, {
           signal: controller.signal,
         });
 

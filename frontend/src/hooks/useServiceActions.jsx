@@ -1,9 +1,9 @@
-import axios from "axios";
 import { useDispatch } from "react-redux";
 
 import { SERVICES_API_END_POINT } from "../apis/apis";
 import { removeService, upsertService } from "../redux/servicesSlice";
 import { showError, showPromise } from "../utils/toast";
+import axiosInstance from "../apis/axiosInstance";
 
 const useServiceActions = () => {
   const dispatch = useDispatch();
@@ -13,12 +13,8 @@ const useServiceActions = () => {
 
     try {
       const request = isEditing
-        ? axios.put(`${SERVICES_API_END_POINT}/${serviceId}`, serviceData, {
-            withCredentials: true,
-          })
-        : axios.post(`${SERVICES_API_END_POINT}/create`, serviceData, {
-            withCredentials: true,
-          });
+        ? axiosInstance.put(`${SERVICES_API_END_POINT}/${serviceId}`, serviceData)
+        : axiosInstance.post(`${SERVICES_API_END_POINT}/create`, serviceData);
 
       const response = await showPromise(request, {
         pending: isEditing ? "Updating service..." : "Creating service...",
@@ -51,10 +47,9 @@ const useServiceActions = () => {
   const updateServiceStatus = async (serviceId, status) => {
     try {
       const response = await showPromise(
-        axios.patch(
+        axiosInstance.patch(
           `${SERVICES_API_END_POINT}/${serviceId}/status`,
           status,
-          { withCredentials: true },
         ),
         {
           pending: "Updating service status...",
@@ -86,9 +81,7 @@ const useServiceActions = () => {
   const deleteService = async (serviceId) => {
     try {
       const response = await showPromise(
-        axios.delete(`${SERVICES_API_END_POINT}/${serviceId}`, {
-          withCredentials: true,
-        }),
+        axiosInstance.delete(`${SERVICES_API_END_POINT}/${serviceId}`),
         {
           pending: "Deleting service...",
           success: "Service deleted successfully!",

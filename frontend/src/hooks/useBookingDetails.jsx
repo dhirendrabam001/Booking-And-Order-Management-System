@@ -1,7 +1,7 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
 
 import { BOOKINGS_API_END_POINT } from "../apis/apis";
+import axiosInstance from "../apis/axiosInstance";
 
 const useBookingDetails = (bookingId, scope = "customer", refreshKey = 0) => {
   const [booking, setBooking] = useState(null);
@@ -32,8 +32,7 @@ const useBookingDetails = (bookingId, scope = "customer", refreshKey = 0) => {
       setLoadedBookingId("");
 
       try {
-        const response = await axios.get(endpoint, {
-          withCredentials: true,
+        const response = await axiosInstance.get(endpoint, {
           signal: controller.signal,
         });
 

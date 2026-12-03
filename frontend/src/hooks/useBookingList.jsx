@@ -1,10 +1,10 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { BOOKINGS_API_END_POINT } from "../apis/apis";
 import { setBookingList } from "../redux/bookingsSlice";
 import { showError } from "../utils/toast";
+import axiosInstance from "../apis/axiosInstance";
 
 const useBookingList = ({
   scope = "customer",
@@ -41,8 +41,7 @@ const useBookingList = ({
       setError("");
 
       try {
-        const response = await axios.get(endpoint, {
-          withCredentials: true,
+        const response = await axiosInstance.get(endpoint, {
           signal: controller.signal,
           params: {
             page,

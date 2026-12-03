@@ -3,10 +3,15 @@ const { User } = require("../models/user.models");
 
 const auth = async (req, res, next) => {
   try {
-    // Get token from cookie
-    const token = req.cookies?.token;
+    // Get token from Authorization header first, then fall back to cookie
+    let token = null;
 
-    // console.log("Auth token:", token);
+    const authHeader = req.headers["authorization"];
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      token = authHeader.slice(7);
+    } else {
+      token = req.cookies?.token;
+    }
 
     if (!token) {
       return res.status(401).json({

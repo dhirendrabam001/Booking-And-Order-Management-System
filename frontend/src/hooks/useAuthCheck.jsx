@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
-import axios from "axios";
 import { USER_API_END_POINT } from "../apis/apis";
 import { logout, setAuthError, setUser } from "../redux/authSlice";
+import axiosInstance from "../apis/axiosInstance";
 
 const useAuthCheck = () => {
   const dispatch = useDispatch();
@@ -10,10 +10,16 @@ const useAuthCheck = () => {
   useEffect(() => {
     const controller = new AbortController();
 
+    // If there's no token at all, skip the network call immediately
+    const token = localStorage.getItem("token");
+    if (!token) {
+      dispatch(logout());
+      return;
+    }
+
     const checkAuth = async () => {
       try {
-        const response = await axios.get(`${USER_API_END_POINT}/me`, {
-          withCredentials: true,
+        const response = await axiosInstance.get(`${USER_API_END_POINT}/me`, {
           signal: controller.signal,
         });
 
@@ -30,6 +36,7 @@ const useAuthCheck = () => {
         if (controller.signal.aborted) return;
 
         if ([401, 403, 404].includes(error.response?.status)) {
+          localStorage.removeItem("token");
           dispatch(logout());
           return;
         }
